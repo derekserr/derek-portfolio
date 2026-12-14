@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../public/fonts/geist-sans.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../public/fonts/geist-mono.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
 export const metadata = {
   title: "Derek Serrano",
   description: "Software engineer building thoughtful systems and creative technology.",
+  icons: {
+    icon: [{ url: "/icon.svg?v=3", type: "image/svg+xml" }],
+    shortcut: "/icon.svg?v=3",
+  },
 };
 
 export default function RootLayout({
