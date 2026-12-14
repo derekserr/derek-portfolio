@@ -1,22 +1,30 @@
 export default function Navbar() {
   return (
-    <header className="w-full border-b border-black/10">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-<div className="text-base font-semibold tracking-tight text-neutral-900">
-  Derek Serrano
-</div>
+    <header className="border-b border-line">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-5 sm:px-8">
+        <a
+          href="#top"
+          className="font-display text-xl tracking-tight text-ink"
+        >
+          Derek Serrano
+        </a>
 
-        <nav className="flex items-center gap-6 text-sm text-neutral-600">
-          <a href="#projects" className="transition hover:text-black">
-            Projects
+        <nav
+          aria-label="Main navigation"
+          className="flex items-center gap-4 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted sm:gap-7 sm:text-xs"
+        >
+          <a href="#projects" className="link-detail">
+            Work
           </a>
           <a
             href="/serrano_resume_2026.pdf"
-            className="transition hover:text-black"
+            target="_blank"
+            rel="noreferrer"
+            className="link-detail"
           >
             Resume
           </a>
-          <a href="#contact" className="transition hover:text-black">
+          <a href="#contact" className="link-detail">
             Contact
           </a>
         </nav>

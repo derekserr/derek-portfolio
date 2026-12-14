@@ -1,4 +1,20 @@
-const projects = [
+"use client";
+
+import { useEffect } from "react";
+import SectionRule from "./SectionRule";
+
+type Project = {
+  title: string;
+  description: string;
+  tags: string[];
+  github?: string;
+  demo?: string;
+  devpost?: string;
+  video?: string;
+  image?: string;
+};
+
+const projects: Project[] = [
   {
     title: "Hephaestus — Gesture-Based 3D Modelling System",
     description:
@@ -36,176 +52,142 @@ const projects = [
   },
 ];
 
-export default function Projects() {
-  const featuredProject = projects[0];
-  const otherProjects = projects.slice(1);
+function ProjectLinks({ project }: { project: Project }) {
+  const links = [
+    { label: "GitHub", href: project.github },
+    { label: "Demo", href: project.demo },
+    { label: "Devpost", href: project.devpost },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
   return (
-    <section id="projects" className="mx-auto max-w-5xl px-6 py-24">
-      <div className="mb-12">
-        <p className="mb-3 text-sm text-neutral-500">Selected work</p>
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Technical projects.
+    <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      {links.map(({ label, href }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="link-detail text-ink"
+        >
+          {label} <span className="link-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export default function Projects() {
+  useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      return;
+    }
+
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+
+    root.classList.add("motion-ready");
+    document.querySelectorAll(".project-reveal").forEach((project) => {
+      observer.observe(project);
+    });
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove("motion-ready");
+    };
+  }, []);
+
+  return (
+    <section
+      id="projects"
+      className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16"
+    >
+      <div className="mb-6 sm:mb-8">
+        <h2 className="font-display text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+          Projects
         </h2>
+        <SectionRule className="mt-4" />
       </div>
 
-      <div className="space-y-6">
-        <div className="group rounded-[28px] border border-black/10 bg-white p-8 sm:p-10 transition duration-300 hover:border-black/20 hover:shadow-[0_12px_40px_rgba(0,0,0,0.06)]">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="max-w-3xl">
-              <p className="mb-3 text-sm text-neutral-500">Featured project</p>
-              <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                {featuredProject.title}
-              </h3>
-            </div>
-
-            <div className="flex gap-4 text-sm text-neutral-600">
-              {featuredProject.github && (
-                <a
-                  href={featuredProject.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-neutral-600 underline underline-offset-4 transition hover:text-black"
-                >
-                  GitHub
-                </a>
-              )}
-
-              {featuredProject.demo && (
-                <a
-                  href={featuredProject.demo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-neutral-600 underline underline-offset-4 transition hover:text-black"
-                >
-                  Demo
-                </a>
-              )}
-            </div>
-          </div>
-
-          {featuredProject.video && (
-            <div className="mb-8 overflow-hidden rounded-2xl border border-black/10 transition duration-300 group-hover:border-black/20">
-              <div className="aspect-video w-full">
-                <iframe
-                  src={featuredProject.video}
-                  title={featuredProject.title}
-                  className="h-full w-full transition duration-500 group-hover:scale-[1.01]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="max-w-3xl">
-            <p className="text-base leading-8 text-neutral-600 sm:text-lg">
-              {featuredProject.description}
-            </p>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-2">
-            {featuredProject.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-black/10 px-3 py-1 text-xs text-neutral-700"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid items-stretch gap-6 md:grid-cols-2">
-          {otherProjects.map((project) => (
-            <div
-              key={project.title}
-              className="group h-full rounded-[28px] border border-black/10 bg-white p-8 transition duration-300 hover:-translate-y-1 hover:border-black/20 hover:shadow-[0_12px_40px_rgba(0,0,0,0.08)]"
-            >
-              <h3 className="text-2xl font-semibold tracking-tight">
+      <div>
+        {projects.map((project, index) => (
+          <article
+            key={project.title}
+            className="project-reveal grid gap-7 border-b border-line py-9 last:border-b-0 sm:py-11 md:grid-cols-[minmax(14rem,0.78fr)_minmax(0,1.22fr)] md:gap-12"
+          >
+            <div className="flex flex-col justify-center">
+              <p className="font-mono text-xs tracking-[0.12em] text-rust">
+                0{index + 1}
+              </p>
+              <h3 className="mt-3 max-w-md font-display text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
                 {project.title}
               </h3>
-
-              {project.video && (
-                <div className="mt-5 overflow-hidden rounded-2xl border border-black/10 transition duration-300 group-hover:border-black/20">
-                  <div className="aspect-video w-full">
-                    <iframe
-                      src={project.video}
-                      title={project.title}
-                      className="h-full w-full transition duration-500 group-hover:scale-[1.01]"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                </div>
-              )}
-<a href={project.image} target="_blank">
-
-{project.image && (
-  <div className="mt-5 min-h-[260px] overflow-hidden rounded-2xl border border-black/10 transition duration-300 group-hover:border-black/20">
-    <img
-      src={project.image}
-      className="w-full h-full object-contain transition duration-500 group-hover:scale-[1.01]"
-      alt={`${project.title} preview`}
-    />
-  </div>
-)}
-</a>
-
-              <p className="mt-5 max-w-xl text-sm leading-6 text-neutral-600">
+              <p className="mt-4 max-w-lg text-sm leading-6 text-muted sm:text-base sm:leading-7">
                 {project.description}
               </p>
 
-              {(project.github || project.demo || project.devpost) && (
-                <div className="mt-6 flex flex-wrap gap-4 text-sm text-neutral-600">
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-neutral-600 underline underline-offset-4 transition hover:text-black"
-                    >
-                      GitHub
-                    </a>
-                  )}
+              <ProjectLinks project={project} />
 
-                  {project.demo && (
-                    <a
-                      href={project.demo}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-neutral-600 underline underline-offset-4 transition hover:text-black"
-                    >
-                      Demo
-                    </a>
-                  )}
-
-                  {project.devpost && (
-                    <a
-                      href={project.devpost}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-neutral-600 underline underline-offset-4 transition hover:text-black"
-                    >
-                      Devpost
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-6 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-black/10 px-3 py-1 text-xs text-neutral-700"
-                  >
+              <ul
+                aria-label={`${project.title} technologies`}
+                className="mt-6 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-moss"
+              >
+                {project.tags.map((tag, tagIndex) => (
+                  <li key={tag}>
+                    {tagIndex > 0 && (
+                      <span className="mr-3 text-rust" aria-hidden="true">
+                        /
+                      </span>
+                    )}
                     {tag}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          ))}
-        </div>
+
+            <div className="project-media self-center border border-ink/15 bg-paper-deep p-1.5">
+              {project.video ? (
+                <div className="aspect-video w-full overflow-hidden bg-ink">
+                  <iframe
+                    src={project.video}
+                    title={project.title}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <a
+                  href={project.image}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${project.title} preview image`}
+                  className="block"
+                >
+                  <img
+                    src={project.image}
+                    alt={`${project.title} preview`}
+                    className="aspect-video w-full object-cover"
+                  />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
