@@ -21,18 +21,4 @@ Personal portfolio website built with **Next.js**, **TypeScript**, and **Tailwin
 - Project showcase
 - Contact links
 
-## Development
 
-Install dependencies:
-
-```bash
-npm install
-```
-Run locally:
-
-```bash
-npm run dev
-```
-Deployment
-
-The site is deployed with Vercel and automatically redeploys on every push to main.
